@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YORK Rentals — York Region Housing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f7f5f0;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5e9;
+    --muted: #6b7280;
+    --border: #e0ddd6;
+    --white: #ffffff;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 clamp(1rem,4vw,3rem); display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--accent); text-decoration: none; }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  .nav-cta { background: var(--accent); color: var(--white); border: none; padding: 0.5rem 1.1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HOME */
+  .hero { background: var(--ink); color: var(--white); padding: clamp(3rem,8vw,6rem) clamp(1rem,4vw,3rem); }
+  .hero-inner { max-width: 700px; margin: 0 auto; }
+  .hero-eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #86efac; margin-bottom: 1rem; }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem,5vw,3.2rem); line-height: 1.15; margin-bottom: 1rem; }
+  .hero p { color: #d1d5db; font-size: 1.05rem; line-height: 1.65; margin-bottom: 2rem; max-width: 560px; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
+  .btn-primary { background: var(--accent); color: var(--white); }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-outline { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,0.4); }
+  .btn-outline:hover { background: rgba(255,255,255,0.08); }
+
+  .features { padding: clamp(2.5rem,6vw,5rem) clamp(1rem,4vw,3rem); max-width: 900px; margin: 0 auto; }
+  .features h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.4rem,3vw,2rem); margin-bottom: 2rem; text-align: center; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+  .feature-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; }
+  .feature-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .feature-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .feature-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.55; }
+
+  .cta-section { background: var(--accent-light); border-top: 1px solid #c6e6d4; text-align: center; padding: clamp(2.5rem,6vw,4rem) 1rem; }
+  .cta-section h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.3rem,3vw,1.9rem); margin-bottom: 0.6rem; }
+  .cta-section p { color: var(--muted); margin-bottom: 1.5rem; }
+
+  /* BROWSE */
+  .browse-header { padding: clamp(1.5rem,4vw,2.5rem) clamp(1rem,4vw,3rem); border-bottom: 1px solid var(--border); background: var(--white); }
+  .browse-header h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.3rem,3vw,1.9rem); margin-bottom: 1rem; }
+  .filters { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .filter-select { padding: 0.5rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; background: var(--white); color: var(--ink); cursor: pointer; }
+  .filter-btn { padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; background: var(--accent); color: var(--white); }
+
+  .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; padding: clamp(1.5rem,4vw,2.5rem) clamp(1rem,4vw,3rem); max-width: 1100px; margin: 0 auto; }
+  .listing-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: box-shadow 0.2s, transform 0.2s; }
+  .listing-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); transform: translateY(-2px); }
+  .listing-img { width: 100%; height: 170px; object-fit: cover; background: linear-gradient(135deg, #c8e6d9, #a8d5c2); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+  .listing-body { padding: 1rem; }
+  .listing-price { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+  .listing-title { font-size: 0.95rem; font-weight: 600; margin: 0.2rem 0; }
+  .listing-loc { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.6rem; }
+  .listing-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .tag { font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 20px; background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .tag.warn { background: #fef3c7; color: var(--warn); }
+
+  /* DETAIL */
+  .detail-page { max-width: 700px; margin: 0 auto; padding: clamp(1.5rem,4vw,2.5rem) clamp(1rem,4vw,3rem); }
+  .back-btn { background: none; border: none; color: var(--accent); font-size: 0.9rem; cursor: pointer; font-weight: 500; margin-bottom: 1.5rem; padding: 0; display: flex; align-items: center; gap: 0.3rem; }
+  .detail-img { width: 100%; height: 240px; border-radius: 10px; background: linear-gradient(135deg, #c8e6d9, #a8d5c2); display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 1.5rem; }
+  .detail-price { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .detail-title { font-family: 'DM Serif Display', serif; font-size: clamp(1.2rem,3vw,1.6rem); margin: 0.3rem 0 0.2rem; }
+  .detail-loc { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+  .detail-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .detail-desc { font-size: 0.93rem; line-height: 1.7; color: #374151; margin-bottom: 1.5rem; }
+  .contact-box { background: var(--accent-light); border: 1px solid #c6e6d4; border-radius: 10px; padding: 1.2rem; }
+  .contact-box h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.8rem; }
+  .contact-box p { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.4rem; }
+  .contact-box strong { color: var(--ink); }
+
+  /* POST */
+  .post-page { max-width: 580px; margin: 0 auto; padding: clamp(1.5rem,4vw,2.5rem) clamp(1rem,4vw,3rem); }
+  .post-page h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.3rem,3vw,1.8rem); margin-bottom: 0.4rem; }
+  .post-page .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 2rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--ink); }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; font-family: 'Inter', sans-serif; background: var(--white); color: var(--ink); transition: border-color 0.2s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+  .form-group textarea { height: 100px; resize: vertical; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .checkbox-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .checkbox-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer; }
+  .checkbox-item input { width: auto; }
+  .submit-btn { width: 100%; padding: 0.8rem; background: var(--accent); color: var(--white); border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; margin-top: 0.5rem; }
+  .submit-btn:hover { opacity: 0.85; }
+  .success-msg { display: none; background: var(--accent-light); border: 1px solid #c6e6d4; border-radius: 8px; padding: 1rem; text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--accent); font-weight: 500; }
+
+  /* FOOTER */
+  footer { background: var(--ink); color: #9ca3af; text-align: center; padding: 1.5rem 1rem; font-size: 0.8rem; margin-top: 3rem; }
+  footer a { color: #86efac; text-decoration: none; }
+
+  @media (max-width: 480px) {
+    .form-row { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home')">◈ YORK Rentals</a>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a>
+    <a href="#" onclick="showPage('browse')" id="nav-browse">Browse</a>
+    <a href="#" onclick="showPage('post')" id="nav-post">Post a Listing</a>
+  </div>
+  <button class="nav-cta" onclick="showPage('post')">+ List Your Place</button>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">York Region · Aurora · Newmarket · Markham · Richmond Hill</div>
+      <h1>Housing that doesn't close the door on you.</h1>
+      <p>No credit score gatekeeping. No discrimination. Just real rentals in York Region — for everyone who deserves a fair shot at home.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="showPage('browse')">Browse Listings</button>
+        <button class="btn btn-outline" onclick="showPage('post')">Post Your Place</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="features">
+    <h2>Why YORK Rentals?</h2>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">🏠</div><h3>Diverse Properties</h3><p>Apartments, houses, condos, and rooms across all of York Region.</p></div>
+      <div class="feature-card"><div class="feature-icon">💪</div><h3>Fair Opportunities</h3><p>No discrimination based on credit history. Everyone deserves a chance.</p></div>
+      <div class="feature-card"><div class="feature-icon">🐾</div><h3>Pet-Friendly Listings</h3><p>Filter for landlords who welcome your furry family members.</p></div>
+      <div class="feature-card"><div class="feature-icon">📱</div><h3>Mobile Friendly</h3><p>Browse on your phone, tablet, or laptop — anytime, anywhere.</p></div>
+      <div class="feature-card"><div class="feature-icon">💬</div><h3>Direct Contact</h3><p>Connect directly with landlords — no middlemen, no fees.</p></div>
+      <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Safe & Transparent</h3><p>Listings are clear about requirements upfront. No surprises.</p></div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2>Ready to find your next home?</h2>
+    <p>Real listings, real people, real York Region.</p>
+    <button class="btn btn-primary" onclick="showPage('browse')">Browse Listings</button>
+  </div>
+</div>
+
+<!-- BROWSE -->
+<div class="page" id="page-browse">
+  <div class="browse-header">
+    <h2>Available Listings</h2>
+    <div class="filters">
+      <select class="filter-select" id="filter-city" onchange="filterListings()">
+        <option value="">All Cities</option>
+        <option value="Newmarket">Newmarket</option>
+        <option value="Aurora">Aurora</option>
+        <option value="Markham">Markham</option>
+        <option value="Richmond Hill">Richmond Hill</option>
+        <option value="Vaughan">Vaughan</option>
+      </select>
+      <select class="filter-select" id="filter-type" onchange="filterListings()">
+        <option value="">All Types</option>
+        <option value="Apartment">Apartment</option>
+        <option value="House">House</option>
+        <option value="Condo">Condo</option>
+        <option value="Room">Room</option>
+        <option value="Basement">Basement</option>
+      </select>
+      <select class="filter-select" id="filter-pet" onchange="filterListings()">
+        <option value="">Pets OK?</option>
+        <option value="yes">Pet Friendly</option>
+      </select>
+      <select class="filter-select" id="filter-credit" onchange="filterListings()">
+        <option value="">Credit Check?</option>
+        <option value="no">No Credit Check</option>
+      </select>
+    </div>
+  </div>
+  <div class="listings-grid" id="listings-grid"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <div class="detail-page" id="detail-content"></div>
+</div>
+
+<!-- POST -->
+<div class="page" id="page-post">
+  <div class="post-page">
+    <h2>Post a Listing</h2>
+    <p class="subtitle">Reach York Region renters — free to list, no hidden fees.</p>
+
+    <div class="form-group">
+      <label>Listing Title</label>
+      <input type="text" placeholder="e.g. Bright 2BR apartment in Newmarket" id="f-title">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monthly Rent ($)</label>
+        <input type="number" placeholder="1800" id="f-price">
+      </div>
+      <div class="form-group">
+        <label>Property Type</label>
+        <select id="f-type">
+          <option>Apartment</option>
+          <option>House</option>
+          <option>Condo</option>
+          <option>Room</option>
+          <option>Basement</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>City</label>
+        <select id="f-city">
+          <option>Newmarket</option>
+          <option>Aurora</option>
+          <option>Markham</option>
+          <option>Richmond Hill</option>
+          <option>Vaughan</option>
+          <option>Georgina</option>
+          <option>East Gwillimbury</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Bedrooms</label>
+        <select id="f-beds">
+          <option>Room / Bachelor</option>
+          <option>1 Bedroom</option>
+          <option>2 Bedrooms</option>
+          <option>3 Bedrooms</option>
+          <option>4+ Bedrooms</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea placeholder="Describe the unit, neighbourhood, included utilities, parking, laundry..." id="f-desc"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Renter-Friendly Options</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox" id="f-pet"> Pets welcome</label>
+        <label class="checkbox-item"><input type="checkbox" id="f-nocredit"> No credit check required</label>
+        <label class="checkbox-item"><input type="checkbox" id="f-utilities"> Utilities included</label>
+        <label class="checkbox-item"><input type="checkbox" id="f-furnished"> Furnished</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Contact (phone or email)</label>
+      <input type="text" placeholder="416-555-0100 or landlord@email.com" id="f-contact">
+    </div>
+    <button class="submit-btn" onclick="submitListing()">Submit Listing</button>
+    <div class="success-msg" id="success-msg">✓ Listing submitted! It will appear in Browse shortly.</div>
+  </div>
+</div>
+
+<footer>
+  <p>◈ YORK Rentals · York Region, Ontario · Built by <a href="https://creativefactory.studio" target="_blank">CreativeFactory.studio</a></p>
+</footer>
+
+<script>
+const LISTINGS = [
+  { id:1, title:"Bright 2BR in Newmarket", price:1950, type:"Apartment", city:"Newmarket", beds:"2 Bedrooms", pet:true, nocredit:true, utilities:false, furnished:false, emoji:"🏢", desc:"Spacious 2-bedroom apartment in central Newmarket. Hardwood floors, updated kitchen, in-unit laundry. Close to Southlake Hospital and transit. No credit check — references accepted. Available immediately.", contact:"newmarket.rentals@gmail.com" },
+  { id:2, title:"Pet-Friendly Basement Suite", price:1450, type:"Basement", city:"Aurora", beds:"1 Bedroom", pet:true, nocredit:false, utilities:true, furnished:false, emoji:"🏠", desc:"Clean basement suite in quiet Aurora neighbourhood. Separate entrance, private bathroom, full kitchen. Utilities included. Small pets welcome (cats/dogs under 20lbs). Parking included.", contact:"416-555-0182" },
+  { id:3, title:"Markham Condo — No Credit Check", price:2200, type:"Condo", city:"Markham", beds:"2 Bedrooms", pet:false, nocredit:true, utilities:false, furnished:true, emoji:"🏙️", desc:"Modern furnished condo near Unionville. Balcony with city view, gym access, underground parking. First and last required, no credit check needed — employment letter accepted. 12 month lease.", contact:"markham.condo.rental@outlook.com" },
+  { id:4, title:"Furnished Room — Richmond Hill", price:900, type:"Room", city:"Richmond Hill", beds:"Room / Bachelor", pet:false, nocredit:true, utilities:true, furnished:true, emoji:"🛏️", desc:"Private furnished room in shared house. Shared kitchen and 2 bathrooms. All utilities and wifi included. Quiet household, professionals preferred. TTC accessible, close to Yonge St.", contact:"647-555-0341" },
+  { id:5, title:"3BR Family Home — Vaughan", price:3100, type:"House", city:"Vaughan", beds:"3 Bedrooms", pet:true, nocredit:false, utilities:false, furnished:false, emoji:"🏡", desc:"Full detached home in Maple, Vaughan. Large backyard, double garage, finished basement. Pets welcome. Near GO Transit and Hwy 400. Seeking long-term tenant — references required.", contact:"vaughan.homesforrent@gmail.com" },
+  { id:6, title:"Aurora Bachelor — Utilities Included", price:1100, type:"Apartment", city:"Aurora", beds:"Room / Bachelor", pet:false, nocredit:true, utilities:true, furnished:false, emoji:"🏢", desc:"Self-contained bachelor unit above garage. Private entrance, kitchenette, 3-piece bath. Hydro and water included. No credit check — first month only to move in. Quiet street, 10 mins to GO.", contact:"416-555-0774" },
+];
+
+let filteredListings = [...LISTINGS];
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+  if (page === 'browse') renderListings(filteredListings);
+}
+
+function filterListings() {
+  const city = document.getElementById('filter-city').value;
+  const type = document.getElementById('filter-type').value;
+  const pet = document.getElementById('filter-pet').value;
+  const credit = document.getElementById('filter-credit').value;
+  filteredListings = LISTINGS.filter(l => {
+    if (city && l.city !== city) return false;
+    if (type && l.type !== type) return false;
+    if (pet === 'yes' && !l.pet) return false;
+    if (credit === 'no' && !l.nocredit) return false;
+    return true;
+  });
+  renderListings(filteredListings);
+}
+
+function renderListings(list) {
+  const grid = document.getElementById('listings-grid');
+  if (list.length === 0) {
+    grid.innerHTML = '<p style="color:var(--muted);padding:2rem;grid-column:1/-1">No listings match your filters. Try broadening your search.</p>';
+    return;
+  }
+  grid.innerHTML = list.map(l => `
+    <div class="listing-card" onclick="showDetail(${l.id})">
+      <div class="listing-img">${l.emoji}</div>
+      <div class="listing-body">
+        <div class="listing-price">$${l.price.toLocaleString()}/mo</div>
+        <div class="listing-title">${l.title}</div>
+        <div class="listing-loc">📍 ${l.city} · ${l.beds} · ${l.type}</div>
+        <div class="listing-tags">
+          ${l.pet ? '<span class="tag">🐾 Pet Friendly</span>' : ''}
+          ${l.nocredit ? '<span class="tag">✓ No Credit Check</span>' : ''}
+          ${l.utilities ? '<span class="tag">💡 Utilities Incl.</span>' : ''}
+          ${l.furnished ? '<span class="tag">🛋️ Furnished</span>' : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showDetail(id) {
+  const l = LISTINGS.find(x => x.id === id);
+  document.getElementById('detail-content').innerHTML = `
+    <button class="back-btn" onclick="showPage('browse')">← Back to listings</button>
+    <div class="detail-img">${l.emoji}</div>
+    <div class="detail-price">$${l.price.toLocaleString()}/mo</div>
+    <div class="detail-title">${l.title}</div>
+    <div class="detail-loc">📍 ${l.city}, York Region · ${l.beds} · ${l.type}</div>
+    <div class="detail-tags">
+      ${l.pet ? '<span class="tag">🐾 Pet Friendly</span>' : ''}
+      ${l.nocredit ? '<span class="tag">✓ No Credit Check</span>' : ''}
+      ${l.utilities ? '<span class="tag">💡 Utilities Included</span>' : ''}
+      ${l.furnished ? '<span class="tag">🛋️ Furnished</span>' : ''}
+    </div>
+    <p class="detail-desc">${l.desc}</p>
+    <div class="contact-box">
+      <h3>Contact Landlord</h3>
+      <p><strong>${l.contact}</strong></p>
+      <p style="margin-top:0.6rem;font-size:0.8rem;">Always meet in a public place first. Never send deposits before viewing a property in person.</p>
+    </div>
+  `;
+  showPage('detail');
+}
+
+function submitListing() {
+  const title = document.getElementById('f-title').value.trim();
+  const price = document.getElementById('f-price').value;
+  const contact = document.getElementById('f-contact').value.trim();
+  if (!title || !price || !contact) {
+    alert('Please fill in the title, rent, and contact info.');
+    return;
+  }
+  const newListing = {
+    id: LISTINGS.length + 1,
+    title, price: parseInt(price),
+    type: document.getElementById('f-type').value,
+    city: document.getElementById('f-city').value,
+    beds: document.getElementById('f-beds').value,
+    pet: document.getElementById('f-pet').checked,
+    nocredit: document.getElementById('f-nocredit').checked,
+    utilities: document.getElementById('f-utilities').checked,
+    furnished: document.getElementById('f-furnished').checked,
+    emoji: '🏠',
+    desc: document.getElementById('f-desc').value || 'No description provided.',
+    contact
+  };
+  LISTINGS.push(newListing);
+  filteredListings = [...LISTINGS];
+  document.getElementById('success-msg').style.display = 'block';
+  setTimeout(() => { showPage('browse'); document.getElementById('success-msg').style.display = 'none'; }, 2000);
+}
+</script>
+</body>
+</html>
